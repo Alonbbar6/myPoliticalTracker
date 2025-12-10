@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Civic Information API Test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏛️ Google Civic Information API Tester</h1>
+            <p class="subtitle">Test your Google Civic API key and view representative data</p>
+        </header>
+
+        <div class="api-status" id="apiStatus">
+            <h3>API Configuration Status</h3>
+            <p id="keyStatus">Checking API key...</p>
+        </div>
+
+        <div class="search-section">
+            <h2>Search for Representatives</h2>
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="addressInput" 
+                    placeholder="Enter an address (e.g., 1600 Pennsylvania Ave NW, Washington, DC 20500)"
+                    value="1600 Pennsylvania Ave NW, Washington, DC 20500"
+                >
+                <button id="searchBtn" onclick="searchRepresentatives()">
+                    Search Representatives
+                </button>
+            </div>
+        </div>
+
+        <div id="loading" class="loading" style="display: none;">
+            <div class="spinner"></div>
+            <p>Fetching representative data...</p>
+        </div>
+
+        <div id="error" class="error" style="display: none;"></div>
+
+        <div id="results" class="results"></div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

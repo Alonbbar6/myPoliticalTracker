@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Diagnostic Tool</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1e1e1e; color: #d4d4d4; }
+        .test { margin: 20px 0; padding: 15px; background: #2d2d2d; border-radius: 5px; }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+        pre { background: #1e1e1e; padding: 10px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Google Civic API Diagnostic Tool</h1>
+    
+    <div class="test">
+        <h3>Test 1: Direct API Call (No Restrictions)</h3>
+        <button onclick="test1()">Run Test 1</button>
+        <pre id="result1">Click button to test...</pre>
+    </div>
+
+    <div class="test">
+        <h3>Test 2: With Different Endpoint</h3>
+        <button onclick="test2()">Run Test 2</button>
+        <pre id="result2">Click button to test...</pre>
+    </div>
+
+    <div class="test">
+        <h3>Test 3: Simple Address Query</h3>
+        <button onclick="test3()">Run Test 3</button>
+        <pre id="result3">Click button to test...</pre>
+    </div>
+
+    <script src="config.js"></script>
+    <script>
+        async function test1() {
+            const result = document.getElementById('result1');
+            result.textContent = 'Testing...';
+            
+            try {
+                const url = `https://www.googleapis.com/civicinfo/v2/representatives?address=1600+Pennsylvania+Ave+NW+Washington+DC+20500&key=${CONFIG.API_KEY}`;
+                console.log('Test 1 URL:', url.replace(CONFIG.API_KEY, 'KEY_HIDDEN'));
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `<span class="success">✓ SUCCESS!</span>\n\nStatus: ${response.status}\nOfficials found: ${data.officials?.length || 0}\n\nFull response:\n${JSON.stringify(data, null, 2)}`;
+                } else {
+                    result.innerHTML = `<span class="error">✗ FAILED</span>\n\nStatus: ${response.status}\nError: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ ERROR</span>\n\n${error.message}\n${error.stack}`;
+            }
+        }
+
+        async function test2() {
+            const result = document.getElementById('result2');
+            result.textContent = 'Testing...';
+            
+            try {
+                // Try without www subdomain
+                const url = `https://civicinfo.googleapis.com/civicinfo/v2/representatives?address=1600+Pennsylvania+Ave+NW+Washington+DC+20500&key=${CONFIG.API_KEY}`;
+                console.log('Test 2 URL:', url.replace(CONFIG.API_KEY, 'KEY_HIDDEN'));
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `<span class="success">✓ SUCCESS!</span>\n\nStatus: ${response.status}\nOfficials found: ${data.officials?.length || 0}`;
+                } else {
+                    result.innerHTML = `<span class="error">✗ FAILED</span>\n\nStatus: ${response.status}\nError: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ ERROR</span>\n\n${error.message}`;
+            }
+        }
+
+        async function test3() {
+            const result = document.getElementById('result3');
+            result.textContent = 'Testing...';
+            
+            try {
+                // Minimal query
+                const url = `https://www.googleapis.com/civicinfo/v2/representatives?address=20500&key=${CONFIG.API_KEY}`;
+                console.log('Test 3 URL:', url.replace(CONFIG.API_KEY, 'KEY_HIDDEN'));
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (response.ok) {
+                    result.innerHTML = `<span class="success">✓ SUCCESS!</span>\n\nStatus: ${response.status}\nOfficials found: ${data.officials?.length || 0}`;
+                } else {
+                    result.innerHTML = `<span class="error">✗ FAILED</span>\n\nStatus: ${response.status}\nError: ${JSON.stringify(data, null, 2)}`;
+                }
+            } catch (error) {
+                result.innerHTML = `<span class="error">✗ ERROR</span>\n\n${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

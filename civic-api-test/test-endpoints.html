@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Endpoint Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #1e1e1e; color: #d4d4d4; }
+        .test { margin: 20px 0; padding: 15px; background: #2d2d2d; border-radius: 5px; }
+        .success { color: #4ec9b0; }
+        .error { color: #f48771; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; margin: 5px; }
+        pre { background: #1e1e1e; padding: 10px; overflow-x: auto; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <h1>🔍 Testing All Possible Endpoints</h1>
+    
+    <div class="test">
+        <h3>Your API Key Status</h3>
+        <pre id="keyInfo">Loading...</pre>
+    </div>
+
+    <button onclick="testAll()">Test All Endpoints</button>
+    <button onclick="testRepresentatives()">Test Representatives Endpoint</button>
+    <button onclick="testElections()">Test Elections Endpoint</button>
+    
+    <div id="results"></div>
+
+    <script src="config.js"></script>
+    <script>
+        document.getElementById('keyInfo').textContent = 
+            `API Key: ${CONFIG.API_KEY.substring(0, 20)}...\nLength: ${CONFIG.API_KEY.length} characters`;
+
+        const endpoints = [
+            {
+                name: 'Representatives (www.googleapis.com)',
+                url: 'https://www.googleapis.com/civicinfo/v2/representatives'
+            },
+            {
+                name: 'Representatives (civicinfo.googleapis.com)',
+                url: 'https://civicinfo.googleapis.com/civicinfo/v2/representatives'
+            },
+            {
+                name: 'Representatives (no version)',
+                url: 'https://www.googleapis.com/civicinfo/representatives'
+            },
+            {
+                name: 'Elections endpoint',
+                url: 'https://www.googleapis.com/civicinfo/v2/elections'
+            }
+        ];
+
+        async function testEndpoint(endpoint, address = '1600 Pennsylvania Ave NW, Washington, DC 20500') {
+            try {
+                const url = new URL(endpoint.url);
+                url.searchParams.append('key', CONFIG.API_KEY);
+                if (endpoint.url.includes('representatives')) {
+                    url.searchParams.append('address', address);
+                }
+                
+                console.log(`Testing: ${endpoint.name}`);
+                console.log(`URL: ${url.toString().replace(CONFIG.API_KEY, 'KEY_HIDDEN')}`);
+                
+                const response = await fetch(url.toString());
+                const data = await response.json();
+                
+                return {
+                    endpoint: endpoint.name,
+                    status: response.status,
+                    success: response.ok,
+                    data: data,
+                    url: url.toString().replace(CONFIG.API_KEY, 'KEY_HIDDEN')
+                };
+            } catch (error) {
+                return {
+                    endpoint: endpoint.name,
+                    status: 'ERROR',
+                    success: false,
+                    error: error.message
+                };
+            }
+        }
+
+        async function testAll() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>Testing all endpoints...</h2>';
+            
+            for (const endpoint of endpoints) {
+                const result = await testEndpoint(endpoint);
+                
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'test';
+                
+                let html = `<h3>${result.endpoint}</h3>`;
+                html += `<p>URL: <code>${result.url || 'N/A'}</code></p>`;
+                html += `<p>Status: <span class="${result.success ? 'success' : 'error'}">${result.status}</span></p>`;
+                
+                if (result.success) {
+                    html += `<pre class="success">✓ SUCCESS!\n\n`;
+                    if (result.data.officials) {
+                        html += `Found ${result.data.officials.length} officials\n`;
+                        html += `Offices: ${result.data.offices?.length || 0}\n`;
+                    } else if (result.data.elections) {
+                        html += `Found ${result.data.elections.length} elections\n`;
+                    }
+                    html += `</pre>`;
+                } else {
+                    html += `<pre class="error">✗ FAILED\n\n${JSON.stringify(result.data || result.error, null, 2)}</pre>`;
+                }
+                
+                resultDiv.innerHTML = html;
+                resultsDiv.appendChild(resultDiv);
+            }
+        }
+
+        async function testRepresentatives() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>Testing Representatives Endpoint...</h2>';
+            
+            const result = await testEndpoint(endpoints[0]);
+            displayResult(result);
+        }
+
+        async function testElections() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>Testing Elections Endpoint...</h2>';
+            
+            const result = await testEndpoint(endpoints[3]);
+            displayResult(result);
+        }
+
+        function displayResult(result) {
+            const resultsDiv = document.getElementById('results');
+            const resultDiv = document.createElement('div');
+            resultDiv.className = 'test';
+            
+            let html = `<h3>${result.endpoint}</h3>`;
+            html += `<p>Status: <span class="${result.success ? 'success' : 'error'}">${result.status}</span></p>`;
+            
+            if (result.success) {
+                html += `<pre class="success">✓ SUCCESS!\n\n${JSON.stringify(result.data, null, 2)}</pre>`;
+            } else {
+                html += `<pre class="error">✗ FAILED\n\n${JSON.stringify(result.data || result.error, null, 2)}</pre>`;
+            }
+            
+            resultDiv.innerHTML = html;
+            resultsDiv.appendChild(resultDiv);
+        }
+    </script>
+</body>
+</html>
